@@ -1,741 +1,305 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lei do Quadrado-Cubo | Escala, Área e Volume</title>
-  <style>
-    :root {
-      --font-scale: 1;
-      --letter-spacing: normal;
-      --line-height: 1.65;
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-alt: #eef2f7;
-      --text: #16202a;
-      --text-muted: #475569;
-      --primary: #0f4c81;
-      --primary-hover: #09355c;
-      --primary-contrast: #ffffff;
-      --border: #cbd5e1;
-      --focus-ring: #ff8c00;
-      --radius: 12px;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Lei do Quadrado-Cubo — Explicação e Simulador</title>
+    <style>
+        /* Variáveis de cores (Tema Padrão) */
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #222222;
+            --card-bg: #ffffff;
+            --primary-color: #0056b3;
+            --primary-hover: #003d82;
+            --border-color: #dddddd;
+            --accent-area: #2e7d32;
+            --accent-vol: #c62828;
+        }
 
-    /* Modo Alto Contraste */
-    body.high-contrast {
-      --bg: #000000;
-      --surface: #0d0d0d;
-      --surface-alt: #1a1a1a;
-      --text: #ffffff;
-      --text-muted: #e5e5e5;
-      --primary: #ffd400;
-      --primary-hover: #ffe45e;
-      --primary-contrast: #000000;
-      --border: #ffffff;
-      --focus-ring: #00ffff;
-      --shadow: none;
-    }
+        /* Tema de Alto Contraste (Acessibilidade) */
+        body.high-contrast {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --card-bg: #121212;
+            --primary-color: #ffff00;
+            --primary-hover: #cccc00;
+            --border-color: #ffffff;
+            --accent-area: #00ff00;
+            --accent-vol: #ff5252;
+        }
 
-    /* Espaçamento facilitado para leitura / dislexia */
-    body.readable-spacing {
-      --letter-spacing: 0.04em;
-      --line-height: 1.9;
-      font-family: "Trebuchet MS", "Verdana", "Arial", sans-serif;
-    }
+        body.high-contrast button,
+        body.high-contrast .btn-acessibilidade {
+            color: #000000;
+            font-weight: bold;
+        }
 
-    /* Redução de movimento */
-    body.reduce-motion *,
-    body.reduce-motion *::before,
-    body.reduce-motion *::after {
-      animation: none !important;
-      transition: none !important;
-      scroll-behavior: auto !important;
-    }
+        /* Estilos Gerais */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
+        html {
+            font-size: 16px; /* Base alterada via JS para acessibilidade */
+        }
 
-    * {
-      box-sizing: border-box;
-    }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
 
-    html {
-      font-size: calc(16px * var(--font-scale));
-      scroll-behavior: smooth;
-    }
+        /* Barra de Acessibilidade */
+        .acessibilidade-bar {
+            background-color: var(--card-bg);
+            border-bottom: 2px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-    body {
-      margin: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 1rem;
-      line-height: var(--line-height);
-      letter-spacing: var(--letter-spacing);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
+        .acessibilidade-bar span {
+            font-weight: bold;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
 
-    :focus-visible {
-      outline: 3px solid var(--focus-ring);
-      outline-offset: 3px;
-    }
+        .btn-acessibilidade {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
 
-    /* Link para pular direto ao conteúdo */
-    .skip-link {
-      position: absolute;
-      top: -100px;
-      left: 16px;
-      background: var(--primary);
-      color: var(--primary-contrast);
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      text-decoration: none;
-      z-index: 2000;
-    }
+        .btn-acessibilidade:hover,
+        .btn-acessibilidade:focus {
+            background-color: var(--primary-hover);
+            outline: 3px solid #ff9800;
+        }
 
-    .skip-link:focus {
-      top: 16px;
-    }
+        /* Link para pular direto ao conteúdo (Leitores de tela/Teclado) */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            z-index: 200;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
 
-    header.site-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
+        /* Layout Principal */
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
 
-    .header-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
 
-    .brand {
-      font-weight: 800;
-      font-size: 1.15rem;
-      color: var(--text);
-      text-decoration: none;
-    }
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
 
-    nav.main-nav {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
+        section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
 
-    nav.main-nav a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 600;
-      padding: 4px 6px;
-      border-radius: 6px;
-    }
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
 
-    nav.main-nav a:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
+        p, ul {
+            margin-bottom: 1rem;
+        }
 
-    /* Botão e Painel de Acessibilidade */
-    .accessibility-wrapper {
-      position: relative;
-    }
+        ul {
+            padding-left: 1.5rem;
+        }
 
-    .a11y-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: var(--primary-contrast);
-      border: 2px solid var(--primary);
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+        li {
+            margin-bottom: 0.5rem;
+        }
 
-    .a11y-btn:hover {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
+        /* Simulador Interativo */
+        .simulador-controles {
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
 
-    .a11y-panel {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: calc(100% + 10px);
-      width: min(340px, 92vw);
-      background: var(--surface);
-      color: var(--text);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 16px;
-      z-index: 1500;
-    }
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            height: 25px;
+        }
 
-    .a11y-panel.open {
-      display: block;
-    }
+        .resultados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
 
-    .a11y-panel h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
+        .resultado-box {
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
 
-    .a11y-group {
-      margin-bottom: 14px;
-    }
+        .resultado-valor {
+            font-size: 1.6rem;
+            font-weight: bold;
+            display: block;
+            margin-top: 0.3rem;
+        }
 
-    .a11y-label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
+        .texto-area { color: var(--accent-area); }
+        .texto-vol { color: var(--accent-vol); }
 
-    .a11y-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+        /* Visualização do Cubo */
+        .cubo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 160px;
+            margin-top: 1.5rem;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+        }
 
-    .a11y-action {
-      flex: 1 1 auto;
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+        .cubo-visual {
+            background-color: var(--primary-color);
+            transition: width 0.2s, height 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-weight: bold;
+        }
 
-    .a11y-action:hover {
-      border-color: var(--primary);
-    }
+        body.high-contrast .cubo-visual {
+            color: #000;
+        }
 
-    .a11y-action[aria-pressed="true"] {
-      background: var(--primary);
-      color: var(--primary-contrast);
-      border-color: var(--primary);
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-
-    /* Conteúdo Principal */
-    main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 32px 20px 64px;
-    }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-      box-shadow: var(--shadow);
-      margin-bottom: 28px;
-    }
-
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-      line-height: 1.2;
-    }
-
-    .hero p {
-      margin: 0 0 18px;
-      color: var(--text-muted);
-      max-width: 72ch;
-    }
-
-    .formula-box {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .formula-card {
-      flex: 1 1 240px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 18px;
-    }
-
-    .formula-card strong {
-      display: block;
-      font-size: 1.15rem;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    section.card-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-      margin-bottom: 28px;
-    }
-
-    section.card-section h2 {
-      margin-top: 0;
-      font-size: 1.45rem;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      margin-top: 16px;
-    }
-
-    .info-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-    }
-
-    .info-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.1rem;
-    }
-
-    /* Simulador Interativo */
-    .sim-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin: 16px 0 22px;
-    }
-
-    .sim-results {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-
-    .metric {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-    }
-
-    .metric span {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .metric strong {
-      font-size: 1.4rem;
-      color: var(--primary);
-    }
-
-    /* Tabela */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-    }
-
-    footer {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 20px 36px;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-  </style>
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
 
-  <!-- Região para avisos de acessibilidade em leitores de tela -->
-  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#">Lei do Quadrado-Cubo</a>
-
-      <nav class="main-nav" aria-label="Navegação principal">
-        <a href="#conceito">Conceito</a>
-        <a href="#simulador">Simulador</a>
-        <a href="#exemplos">Exemplos</a>
-        <a href="#tabela">Escala</a>
-      </nav>
-
-      <div class="accessibility-wrapper">
-        <button
-          id="a11y-toggle"
-          class="a11y-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="a11y-panel"
-        >
-          <span aria-hidden="true">♿</span>
-          <span>Acessibilidade</span>
+    <!-- Barra de Acessibilidade -->
+    <nav class="acessibilidade-bar" aria-label="Opções de acessibilidade">
+        <span>Acessibilidade:</span>
+        <button type="button" class="btn-acessibilidade" id="btn-contraste" aria-pressed="false">
+            Alto Contraste
         </button>
+        <button type="button" class="btn-acessibilidade" id="btn-aumentar-fonte" aria-label="Aumentar tamanho do texto">
+            A+
+        </button>
+        <button type="button" class="btn-acessibilidade" id="btn-diminuir-fonte" aria-label="Diminuir tamanho do texto">
+            A-
+        </button>
+        <button type="button" class="btn-acessibilidade" id="btn-reset-fonte" aria-label="Restaurar tamanho padrão do texto">
+            Restaurar
+        </button>
+    </nav>
 
-        <div
-          id="a11y-panel"
-          class="a11y-panel"
-          role="region"
-          aria-label="Opções de acessibilidade"
-        >
-          <h2>Opções de Acessibilidade</h2>
+    <header>
+        <h1>A Lei do Quadrado-Cubo</h1>
+        <p>Entenda por que animais gigantes dos filmes não existiriam na vida real e como a escala afeta a física e a biologia.</p>
+    </header>
 
-          <div class="a11y-group">
-            <span class="a11y-label">Tamanho do texto (<span id="font-percent">100%</span>)</span>
-            <div class="a11y-row">
-              <button id="font-decrease" class="a11y-action" type="button" aria-label="Diminuir tamanho do texto">A-</button>
-              <button id="font-reset" class="a11y-action" type="button" aria-label="Restaurar tamanho padrão do texto">Padrão</button>
-              <button id="font-increase" class="a11y-action" type="button" aria-label="Aumentar tamanho do texto">A+</button>
+    <main id="conteudo-principal">
+        <!-- Conceito -->
+        <section aria-labelledby="titulo-oque">
+            <h2 id="titulo-oque">O que é a Lei do Quadrado-Cubo?</h2>
+            <p>
+                Descrita pela primeira vez por <strong>Galileu Galilei</strong> em 1638, a Lei do Quadrado-Cubo é um princípio matemático que afirma: 
+                quando um objeto aumenta de tamanho, seu <strong>volume</strong> cresce muito mais rápido do que sua <strong>área de superfície</strong>.
+            </p>
+            <ul>
+                <li><strong>Área de superfície:</strong> cresce proporcionalmente ao <em>quadrado</em> do fator de escala ($x^2$).</li>
+                <li><strong>Volume (e massa):</strong> cresce proporcionalmente ao <em>cubo</em> do fator de escala ($x^3$).</li>
+            </ul>
+        </section>
+
+        <!-- Simulador -->
+        <section aria-labelledby="titulo-simulador">
+            <h2 id="titulo-simulador">Simulador Interativo de Escala</h2>
+            <p>Arraste o controle abaixo para multiplicar o tamanho do lado de um cubo e observe a diferença entre o crescimento da área e do volume.</p>
+
+            <div class="simulador-controles">
+                <label for="fator-escala">
+                    <strong>Fator de multiplicação do tamanho (Lado): <span id="valor-lado">1</span>x</strong>
+                </label>
+                <input type="range" id="fator-escala" min="1" max="10" value="1" step="1">
             </div>
-          </div>
 
-          <div class="a11y-group">
-            <span class="a11y-label">Visualização e leitura</span>
-            <div class="a11y-row">
-              <button id="toggle-contrast" class="a11y-action" type="button" aria-pressed="false">
-                Alto Contraste
-              </button>
-              <button id="toggle-spacing" class="a11y-action" type="button" aria-pressed="false">
-                Maior Espaçamento
-              </button>
+            <div class="resultados-grid" aria-live="polite">
+                <div class="resultado-box">
+                    <span>Tamanho do Lado</span>
+                    <span class="resultado-valor" id="res-lado">1 m</span>
+                </div>
+                <div class="resultado-box">
+                    <span>Área Total (6 lados)</span>
+                    <span class="resultado-valor texto-area" id="res-area">6 m²</span>
+                    <small id="mult-area">(1x a área original)</small>
+                </div>
+                <div class="resultado-box">
+                    <span>Volume (Massa)</span>
+                    <span class="resultado-valor texto-vol" id="res-vol">1 m³</span>
+                    <small id="mult-vol">(1x o volume original)</small>
+                </div>
             </div>
-          </div>
 
-          <div class="a11y-group">
-            <span class="a11y-label">Movimento e áudio</span>
-            <div class="a11y-row">
-              <button id="toggle-motion" class="a11y-action" type="button" aria-pressed="false">
-                Reduzir Movimento
-              </button>
-              <button id="toggle-speech" class="a11y-action" type="button" aria-pressed="false">
-                Ouvir Resumo
-              </button>
+            <div class="cubo-container" aria-hidden="true">
+                <div class="cubo-visual" id="cubo-visual" style="width: 15px; height: 15px;"></div>
             </div>
-          </div>
+        </section>
 
-          <div class="a11y-group" style="margin-bottom: 0;">
-            <button id="reset-all-a11y" class="a11y-action" type="button" style="width: 100%;">
-              Redefinir Tudo
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo-principal" tabindex="-1">
-    <section class="hero" id="conceito">
-      <h1>Por que um elefante não é apenas um rato ampliado?</h1>
-      <p>
-        A <strong>Lei do Quadrado-Cubo</strong> descreve como a área superficial e o volume de um objeto
-        crescem em ritmos diferentes quando suas dimensões lineares aumentam. Quando um comprimento
-        multiplica por um fator <strong>k</strong>, a área cresce por <strong>k²</strong> e o volume
-        (e, para densidade constante, a massa) cresce por <strong>k³</strong>.
-      </p>
-
-      <div class="formula-box">
-        <div class="formula-card">
-          <strong>Área: A ∝ L²</strong>
-          <span>Se o tamanho dobra (2×), a área fica 4× maior.</span>
-        </div>
-        <div class="formula-card">
-          <strong>Volume: V ∝ L³</strong>
-          <span>Se o tamanho dobra (2×), o volume fica 8× maior.</span>
-        </div>
-        <div class="formula-card">
-          <strong>Razão Área/Volume: 1 / L</strong>
-          <span>Objetos maiores têm menos área por unidade de volume.</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card-section" id="simulador">
-      <h2>Simulador de Escala Linear (k)</h2>
-      <p>
-        Ajuste o fator de escala <strong>k</strong> para observar como um cubo de lado unitário (1 u)
-        altera sua área superficial e seu volume.
-      </p>
-
-      <div class="sim-controls">
-        <label for="scale-slider"><strong>Fator de escala (k):</strong></label>
-        <input
-          id="scale-slider"
-          type="range"
-          min="1"
-          max="10"
-          step="1"
-          value="2"
-        />
-        <span id="scale-value"><strong>2×</strong></span>
-      </div>
-
-      <div class="sim-results">
-        <div class="metric">
-          <span>Comprimento da aresta</span>
-          <strong id="out-length">2 u</strong>
-        </div>
-        <div class="metric">
-          <span>Área superficial total (6 · k²)</span>
-          <strong id="out-area">24 u²</strong>
-        </div>
-        <div class="metric">
-          <span>Volume (k³)</span>
-          <strong id="out-volume">8 u³</strong>
-        </div>
-        <div class="metric">
-          <span>Relação Área / Volume</span>
-          <strong id="out-ratio">3,00 u⁻¹</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="card-section" id="exemplos">
-      <h2>Onde a Lei do Quadrado-Cubo aparece</h2>
-      <div class="grid-3">
-        <article class="info-card">
-          <h3>Biologia e Anatomia</h3>
-          <p>
-            A força dos ossos depende da área de sua seção transversal (proporcional a L²), enquanto
-            o peso do corpo cresce com o volume (proporcional a L³). Animais grandes precisam de
-            membros mais espessos em proporção ao corpo.
-          </p>
-        </article>
-        <article class="info-card">
-          <h3>Engenharia e Estruturas</h3>
-          <p>
-            Ampliar uma ponte ou edifício sem ajustar proporções e materiais aumenta o peso próprio
-            mais rápido do que a resistência das seções estruturais.
-          </p>
-        </article>
-        <article class="info-card">
-          <h3>Termodinâmica</h3>
-          <p>
-            Organismos pequenos perdem calor rapidamente porque têm alta área superficial em relação
-            ao volume; organismos grandes retêm calor com mais facilidade.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <section class="card-section" id="tabela">
-      <h2>Tabela de Crescimento para um Cubo (Lado Inicial = 1)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Fator (k)</th>
-              <th scope="col">Aresta (L)</th>
-              <th scope="col">Área Total (6L²)</th>
-              <th scope="col">Volume (L³)</th>
-              <th scope="col">Área / Volume</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>1×</td>
-              <td>1</td>
-              <td>6</td>
-              <td>1</td>
-              <td>6,00</td>
-            </tr>
-            <tr>
-              <td>2×</td>
-              <td>2</td>
-              <td>24</td>
-              <td>8</td>
-              <td>3,00</td>
-            </tr>
-            <tr>
-              <td>3×</td>
-              <td>3</td>
-              <td>54</td>
-              <td>27</td>
-              <td>2,00</td>
-            </tr>
-            <tr>
-              <td>5×</td>
-              <td>5</td>
-              <td>150</td>
-              <td>125</td>
-              <td>1,20</td>
-            </tr>
-            <tr>
-              <td>10×</td>
-              <td>10</td>
-              <td>600</td>
-              <td>1.000</td>
-              <td>0,60</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    Conteúdo educativo sobre a Lei do Quadrado-Cubo com recursos de acessibilidade integrados.
-  </footer>
-
-  <script>
-    const liveRegion = document.getElementById("a11y-live");
-    const toggleBtn = document.getElementById("a11y-toggle");
-    const panel = document.getElementById("a11y-panel");
-
-    const fontDecreaseBtn = document.getElementById("font-decrease");
-    const fontResetBtn = document.getElementById("font-reset");
-    const fontIncreaseBtn = document.getElementById("font-increase");
-    const fontPercentEl = document.getElementById("font-percent");
-
-    const contrastBtn = document.getElementById("toggle-contrast");
-    const spacingBtn = document.getElementById("toggle-spacing");
-    const motionBtn = document.getElementById("toggle-motion");
-    const speechBtn = document.getElementById("toggle-speech");
-    const resetAllBtn = document.getElementById("reset-all-a11y");
-
-    let fontScale = 1;
-
-    function announce(message) {
-      liveRegion.textContent = "";
-      requestAnimationFrame(() => {
-        liveRegion.textContent = message;
-      });
-    }
-
-    function setPanelOpen(isOpen) {
-      panel.classList.toggle("open", isOpen);
-      toggleBtn.setAttribute("aria-expanded", String(isOpen));
-      if (isOpen) {
-        announce("Menu de acessibilidade aberto.");
-      }
-    }
-
-    toggleBtn.addEventListener("click", () => {
-      const isOpen = !panel.classList.contains("open");
-      setPanelOpen(isOpen);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && panel.classList.contains("open")) {
-        setPanelOpen(false);
-        toggleBtn.focus();
-      }
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".accessibility-wrapper") && panel.classList.contains("open")) {
-        setPanelOpen(false);
-      }
-    });
-
-    function updateFontScale(nextScale) {
-      fontScale = Math.min(1.5, Math.max(0.85, Number(nextScale.toFixed(2))));
-      document.documentElement.style.setProperty("--font-scale", String(fontScale));
-      const pct = Math.round(fontScale * 100);
-      fontPercentEl.textContent = `${pct}%`;
-      announce(`Tamanho do texto ajustado para ${pct} por cento.`);
-    }
-
-    fontDecreaseBtn.addEventListener("click", () => updateFontScale(fontScale - 0.1));
-    fontResetBtn.addEventListener("click", () => updateFontScale(1));
-    fontIncreaseBtn.addEventListener("click", () => updateFontScale(fontScale + 0.1));
-
-    function bindToggleButton(button, className, labelOn, labelOff) {
-      button.addEventListener("click", () => {
-        const active = document.body.classList.toggle(className);
-        button.setAttribute("aria-pressed", String(active));
-        announce(active ? labelOn : labelOff);
-      });
-    }
-
-    bindToggleButton(
-      contrastBtn,
-      "high-contrast",
-      "Alto contraste ativado.",
-      "Alto contraste desativado."
-    );
-
-    bindToggleButton(
-      spacingBtn,
-      "readable-spacing",
-      "Maior espaçamento entre letras e linhas ativado.",
-      "Maior espaçamento desativado."
-    );
-
-    bindToggleButton(
-      motionBtn,
-      "reduce-motion",
-      "Redução de movimento ativada.",
-      "Redução de movimento desativada."
-    );
-
-    function stopSpeech() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      speechBtn.setAttribute("aria-pressed", "false");
-      speechBtn.textContent = "Ouvir Resumo";
-    }
-
-    speechBtn.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) {
-        announce("Leitura em voz alta não suportada neste navegador.");
-        return;
-      }
-
-      const isSpeaking = window.speechSynthesis.speaking;
-      if (isSpeaking) {
-        stopSpeech();
-        announce("Leitura em voz alta interrompida.");
-        return;
+        <!-- Exemplos Práticos -->
+        <section aria-labelledby="titulo-exemplos">
+            <h2 id="titulo-exemplos">Consequências no Mundo Real</h2>
+            <ul>
+                <li><strong>Biologia e Ossos:</strong> A força de um osso depende da área da sua seção transversal (quadrado), mas o peso que ele precisa suportar depende do volume do corpo (cubo). Por isso elefantes têm pernas muito mais grossas proporcionalmente do que formigas.</li>
